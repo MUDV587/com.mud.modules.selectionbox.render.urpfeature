@@ -1,0 +1,20 @@
+{
+    "name": "MUD.Modules.SelectionBox.Render.URPFeature.Tests",
+    "rootNamespace": "MUD.Modules.SelectionBox.Render.URPFeature.Tests",
+    "references": [
+        "MUD.Modules.SelectionBox.Core",
+        "MUD.Modules.SelectionBox.Render.URPFeature",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [ "Editor" ],
+    "excludePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [ "nunit.framework.dll" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS" ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
