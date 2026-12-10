@@ -19,24 +19,23 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
 
         private SelectionBoxSnapshot _snapshot;
         private bool _visible;
-        private Camera _cachedMainCamera;
 
         public bool IsSupported => true;
         public bool IsVisible => _visible;
         public bool Supports(SelectionBoxFeature feature) => (Features & feature) == feature;
 
         public SelectionBoxSnapshot Snapshot => _snapshot;
-        public Camera TargetCamera => targetCamera != null ? targetCamera : (_cachedMainCamera != null ? _cachedMainCamera : (_cachedMainCamera = Camera.main));
+        public Camera TargetCamera => targetCamera;
         public float WorldY => worldY;
 
         private void OnEnable() => SelectionBoxURPFeature.Register(this);
         private void OnDisable() => SelectionBoxURPFeature.Unregister(this);
 
-        public void ConfigureWorld(Camera worldCamera, float worldY = 0f) { targetCamera = worldCamera; _cachedMainCamera = null; this.worldY = worldY; }
+        public void ConfigureWorld(Camera worldCamera, float worldY = 0f) { targetCamera = worldCamera; this.worldY = worldY; }
         public void ConfigureScreenOverlay(Canvas canvas)
         {
             if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay && canvas.worldCamera != null)
-            { targetCamera = canvas.worldCamera; _cachedMainCamera = null; }
+            { targetCamera = canvas.worldCamera; }
         }
 
         public void SetStyle(SelectionBoxStyle style) { _snapshot.Style = style; }
@@ -53,3 +52,4 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public void Dispose() { if (this != null) Destroy(gameObject); }
     }
 }
+
