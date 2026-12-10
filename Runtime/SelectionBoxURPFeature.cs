@@ -41,11 +41,12 @@ namespace MUD.Modules.SelectionBox.Render.URPFeature
         public override void Create()
         {
             _pass = new SelectionBoxURPPass(settings) { renderPassEvent = settings.passEvent };
+            _pass.Initialize();
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
-if (_pass == null || Providers.Count == 0) return;
+            if (Providers.Count == 0) return;
             _pass.Setup(Providers);
             renderer.EnqueuePass(_pass);
         }
@@ -63,6 +64,19 @@ if (_pass == null || Providers.Count == 0) return;
 
             public SelectionBoxURPPass(Settings settings) => _settings = settings;
 
+            public void Initialize()
+            {
+                _mesh = new Mesh { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
+                _mesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0), new Vector3(-0.5f, 0.5f, 0), new Vector3(0.5f, 0.5f, 0), new Vector3(0.5f, -0.5f, 0) });
+                _mesh.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) });
+                _mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+                _mesh.RecalculateBounds();
+
+                var shader = _settings.material != null ? _settings.material.shader : Shader.Find(SelectionBoxMaterial.ShaderName);
+                _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
+                _cmd = new CommandBuffer { name = "SelectionBoxURP" };
+            }
+
             public void Setup(List<ISelectionBoxURPProvider> providers)
             {
                 _providers.Clear();
@@ -71,12 +85,8 @@ if (_pass == null || Providers.Count == 0) return;
 
             public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
             {
-if (_providers.Count == 0) return;
-                EnsureResources();
-                if (_material == null || _mesh == null) return;
-
+                if (_providers.Count == 0) return;
                 var cam = renderingData.cameraData.camera;
-                _cmd ??= new CommandBuffer { name = "SelectionBoxURP" };
                 _cmd.Clear();
 
                 for (int i = 0; i < _providers.Count; i++)
@@ -132,24 +142,6 @@ context.ExecuteCommandBuffer(_cmd);
                 SelectionBoxMaterial.Apply(_mpb, resolved, 2f); // single pass
 
                 cmd.DrawMesh(_mesh, matrix, _material, 0, 0, _mpb);
-            }
-
-            private void EnsureResources()
-            {
-                if (_mesh == null)
-                {
-                    _mesh = new Mesh { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
-                    _mesh.SetVertices(new[] { new Vector3(-0.5f, -0.5f, 0), new Vector3(-0.5f, 0.5f, 0), new Vector3(0.5f, 0.5f, 0), new Vector3(0.5f, -0.5f, 0) });
-                    _mesh.SetUVs(0, new[] { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) });
-                    _mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
-                    _mesh.RecalculateBounds();
-                }
-                if (_material == null)
-                {
-                    var shader = _settings.material != null ? _settings.material.shader : Shader.Find(SelectionBoxMaterial.ShaderName);
-                    if (shader != null)
-                        _material = new Material(shader) { name = "SelectionBoxURP", hideFlags = HideFlags.HideAndDontSave };
-                }
             }
 
             public void Dispose()
